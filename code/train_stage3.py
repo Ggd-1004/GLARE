@@ -19,6 +19,7 @@ from models import create_model
 from utils.timer import Timer, TickTock
 from utils.util import get_resume_paths
 from data.LoL_dataset import LoL_Dataset
+from data.mrict_dataset import MRICSVPairedDataset
 from torchvision.utils import save_image
 import torchvision.transforms as T
 
@@ -136,7 +137,10 @@ def main():
     torch.backends.cudnn.benchmark = True
 
     #### create train and val dataloader
-    dataset_cls = LoL_Dataset
+    if opt['dataset'] == 'MRICT':
+        dataset_cls = MRICSVPairedDataset
+    else:
+        dataset_cls = LoL_Dataset
 
     for phase, dataset_opt in opt['datasets'].items():
         if phase == 'train':

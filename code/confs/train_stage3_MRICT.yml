@@ -1,0 +1,116 @@
+#### general settings
+name: train_stage3_MRICT
+use_tb_logger: true
+model: VQLLFLOWD
+distortion: llie
+scale: 1
+gpu_ids: [0]
+dataset: MRICT
+optimize_all_z: false
+cond_encoder: ConEncoder1
+sigmoid_output: false
+
+concat_histeq: false
+histeq_as_input: false
+concat_color_map: false
+gray_map: false
+align_condition_feature: false
+to_yuv: false
+encode_color_map: false
+le_curve: false
+
+#### datasets
+datasets:
+  train:
+    csv: F:/GLARE_Medicine/GLARE/pairs_t1_ctdef_train.csv
+    input_key: mri
+    gt_key: ct
+    GT_size: 256
+    n_workers: 1
+    batch_size: 2
+    phase: train
+    data_type: img
+    color: GRAY
+    use_resize_crop: true
+    use_flip: true
+    use_crop: true
+  val:
+    csv: F:/GLARE_Medicine/GLARE/pairs_t1_ctdef_val.csv
+    input_key: mri
+    gt_key: ct
+    GT_size: 256
+    n_workers: 1
+    batch_size: 1
+    phase: val
+    data_type: img
+    color: GRAY
+    use_resize_crop: false
+    use_crop: false
+
+#### network structures
+network_G:
+  which_model_G: VQLLFLOWDeformable
+  in_nc: 1
+  out_nc: 1
+  nf: 64
+  nb: 24
+  flow:
+    K: 12
+    L: 2
+    noInitialInj: true
+    coupling: CondAffineSeparatedAndCond
+    additionalFlowNoAffine: 2
+    split:
+      enable: false
+    fea_up0: true
+    stackRRDB:
+      blocks: [1, 3, 5, 7]
+      concat: true
+
+network_VQGAN:
+  type: VQModel
+  resolution: 256
+  n_embed: 8192
+  embed_dim: 1
+  z_channels: 1
+  in_channels: 1
+  out_ch: 1
+  ch: 128
+  ch_mult: [1, 2, 4]
+  num_res_blocks: 2
+  attn_resolutions: [64]
+  frozen_module_keywords: ['encoder','quant_conv','quantize','decoder','post_quant_conv','out_conv']
+
+path:
+  pretrained_vqgan: F:/GLARE_Medicine/taming-transformers/stage1_export/vqgan.pt
+  pretrain_model_G: F:/GLARE_Medicine/GLARE/experiments/train_stage2_MRICT/models/40000_G.pth
+  strict_load: false
+  #resume_state: auto
+
+#### training settings
+train:
+  manual_seed: 42
+  lr_G: 5.0e-5
+  weight_decay_G: 0
+  beta1: 0.9
+  beta2: 0.99
+  lr_scheme: MultiStepLR
+  warmup_iter: 10
+  lr_steps_rel: [0.5, 0.75, 0.9, 0.95]
+  lr_gamma: 0.5
+  weight_l1: 0
+  weight_fl: 1
+  niter: 5000
+  val_freq: 500
+  color: GRAY
+
+val:
+  heats: [0.0]
+  n_sample: 1
+
+test:
+  heats: [0.0]
+
+logger:
+  print_freq: 20
+  save_checkpoint_freq: 1000

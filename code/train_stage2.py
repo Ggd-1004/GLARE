@@ -19,6 +19,7 @@ from models import create_model
 from utils.timer import Timer, TickTock
 from utils.util import get_resume_paths
 from data.LoL_dataset import LoL_Dataset, LoL_Dataset_v2, LoL_Dataset_RIDCP
+from data.mrict_dataset import MRICSVPairedDataset
 from torchvision.utils import save_image
 import torchvision.transforms as T
 
@@ -141,8 +142,10 @@ def main():
         dataset_cls = LoL_Dataset_RIDCP
     elif opt['dataset'] == 'LoL_v2':
         dataset_cls = LoL_Dataset_v2
+    elif opt['dataset'] == 'MRICT':
+        dataset_cls = MRICSVPairedDataset
     else:
-        raise NotImplementedError()
+        raise NotImplementedError(f"Unknown dataset setting: {opt['dataset']}")
 
     for phase, dataset_opt in opt['datasets'].items():
         if phase == 'train':
